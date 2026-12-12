@@ -1,57 +1,34 @@
 #pragma once
 
-#include<utility> // std::index_sequence
-#include<tuple>   // std::tuple
-#include<cstddef> // std::size_t
+#include <cstddef> // std::size_t
 
-#include"for_each.hpp" // mlib::for_each
-#include"tuple.hpp"    // mlib::tuple
-#include"get.hpp"      // mlib::get
+#include "tuple.hpp" // mlib::tuple
+#include "get.hpp"   // mlib::get
 
 namespace mlib
 {
-	template<auto to_add, auto to_find, typename T, typename... Ts, std::size_t index, std::size_t... indexes>
-	constexpr auto find_helper(mlib::tuple<T, Ts...> tup, std::index_sequence<index, indexes...>)
+	template<auto to_find, typename T>
+	constexpr auto find_helper(const mlib::tuple<T>& tup) -> bool
 	{
-		if constexpr (get<index + to_add>(tup) == to_find)
-		{
-			return index;
-		}
-		else if constexpr (get<index + to_add>(tup) != to_find)
-		{
-			return find_helper<to_add + 1, to_find, Ts..., indexes...>(tup.second, std::make_index_sequence<Ts...>{});
-		}
+		return mlib::get<0>(tup) == to_find;
 	}
 
-	template<auto to_add, auto to_find, typename T, std::size_t index>
-	constexpr auto find_helper(mlib::tuple<T> tup, std::index_sequence<index>)
+	template<auto to_find, typename T, typename... Ts>
+	constexpr auto find_helper(const mlib::tuple<T, Ts...>& tup) -> bool
 	{
-		if constexpr (get<index + to_add>(tup) == to_find)
+		if (mlib::get<0>(tup) == to_find)
 		{
-			return index;
+			return true;
 		}
-		else if constexpr (get<index + to_add>(tup) != to_find)
+		else
 		{
-			return -1;
-		}
-	}
-
-	template<auto to_find, typename T, typename... Ts, std::size_t index, std::size_t... indexes>
-	constexpr auto find_helper(mlib::tuple<T, Ts...> tup, std::index_sequence<index, indexes...>)
-	{
-		if constexpr (mlib::get<index>(tup) == to_find)
-		{
-			return index;
-		}
-		else if constexpr (get<index>(tup) != to_find)
-		{
-			return find_helper<to_find, Ts..., indexes...>(tup.second, std::index_sequence<indexes...>{});
+			return find_helper<to_find>(tup.second);
 		}
 	}
 
 	template<auto to_find, typename... Ts>
-	constexpr auto find(mlib::tuple<Ts...> t) -> bool
+	constexpr auto find(const mlib::tuple<Ts...>& t) -> bool
 	{
-		return find_helper<to_find, Ts...>(t, std::make_index_sequence<sizeof...(Ts)>{});
+		return find_helper<to_find>(t);
 	}
 } // namespace mlib

@@ -1,8 +1,10 @@
 #pragma once
 
-#include<utility> // std::forward
+#include <cstddef>     // std::size_t
+#include <type_traits> // std::decay_t
+#include <utility>     // std::forward
 
-#include"get.hpp" // mlib::get
+#include "get.hpp"     // mlib::get
 
 namespace mlib
 {
@@ -15,18 +17,24 @@ namespace mlib
 		T first{};
 		tuple<Ts...> second{};
 
-		auto operator==(tuple<T, Ts...>& t)
+		constexpr auto operator==(const tuple<T, Ts...>& t) const
 		{
 			return first == t.first && second == t.second;
 		}
 
-		auto operator==(auto& t)
+		constexpr auto operator==(const auto&) const
 		{
 			return false;
 		}
 
 		template <std::size_t I>
-		decltype(auto) operator[](index<I>)
+		constexpr decltype(auto) operator[](index<I>)
+		{
+			return mlib::get<I>(*this);
+		}
+
+		template <std::size_t I>
+		constexpr decltype(auto) operator[](index<I>) const
 		{
 			return mlib::get<I>(*this);
 		}
@@ -36,34 +44,59 @@ namespace mlib
 	struct tuple<T>
 	{
 		T first{};
+
+		constexpr auto operator==(const tuple<T>& t) const
+		{
+			return first == t.first;
+		}
+
+		constexpr auto operator==(const auto&) const
+		{
+			return false;
+		}
+
+		template <std::size_t I>
+		constexpr decltype(auto) operator[](index<I>)
+		{
+			return mlib::get<I>(*this);
+		}
+
+		template <std::size_t I>
+		constexpr decltype(auto) operator[](index<I>) const
+		{
+			return mlib::get<I>(*this);
+		}
 	};
 
-	template<typename... Types>
-	constexpr auto make_tuple(Types... types)
+	template<typename Type>
+	constexpr auto make_tuple(Type&& type)
 	{
-		return tuple<Types...>{std::forward<Types...>(types...)};
+		return tuple<std::decay_t<Type>>{ std::forward<Type>(type) };
 	}
 
-	template<typename Type>
-	constexpr auto make_tuple(Type type)
+	template<typename Head, typename... Tail>
+	constexpr auto make_tuple(Head&& head, Tail&&... tail)
 	{
-		return tuple<Type>{std::forward<Type>(type)};
+		return tuple<std::decay_t<Head>, std::decay_t<Tail>...>{
+			std::forward<Head>(head),
+			make_tuple(std::forward<Tail>(tail)...)
+		};
 	}
 
 	template< int I, typename T >
 	struct tuple_element;
 
 	template< int I, typename Head, typename... Tail >
-	struct tuple_element<I, tuple<Head, Tail...>> : tuple_element<I - 1, tuple<Tail...>> 
-	{ 
+	struct tuple_element<I, tuple<Head, Tail...>> : tuple_element<I - 1, tuple<Tail...>>
+	{
 	};
 
 	template< typename Head, typename... Tail >
-	struct tuple_element<0, tuple<Head, Tail...>> 
+	struct tuple_element<0, tuple<Head, Tail...>>
 	{
 		using type = Head;
 	};
 
-	template<int I, typename... Ts>
-	using tuple_element_t = tuple_element<I, Ts...>::type;
+	template<int I, typename T>
+	using tuple_element_t = typename tuple_element<I, T>::type;
 } // namespace mlib

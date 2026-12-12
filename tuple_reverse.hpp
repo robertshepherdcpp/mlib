@@ -1,9 +1,9 @@
 #pragma once
 
-#include<utility> // std::integer_sequence
-#include<cstddef> // std::size_t
-#include<tuple>   // std::tuple
-#include<type_traits> // std::declval
+#include <cstddef>     // std::size_t
+#include <tuple>       // std::tuple, std::tuple_cat, std::tuple_size, std::get
+#include <type_traits> // std::declval, std::remove_reference_t
+#include <utility>     // std::index_sequence, std::make_index_sequence, std::forward
 
 namespace mlib
 {
@@ -17,15 +17,15 @@ namespace mlib
 	};
 
 	template<typename T, typename... Ts>
-	struct tuple_reverse < std::tuple<T, Ts...> >
+	struct tuple_reverse<std::tuple<T, Ts...>>
 	{
-		using head = tuple<T>;
-		using tail = tuple_reverse<std::tuple<Ts...>>::type;
+		using head = std::tuple<T>;
+		using tail = typename tuple_reverse<std::tuple<Ts...>>::type;
 
 		using type = decltype(std::tuple_cat(std::declval<tail>(), std::declval<head>()));
 	};
 
-	template<typename T, size_t... I>
+	template<typename T, std::size_t... I>
 	constexpr auto reverse_tuple_value_impl(T&& t, std::index_sequence<I...>)
 	{
 		return std::make_tuple(std::get<sizeof...(I) - 1 - I>(std::forward<T>(t))...);
@@ -34,7 +34,7 @@ namespace mlib
 	template<typename T>
 	constexpr auto reverse_tuple_value(T&& t)
 	{
-		return reverse_impl(std::forward<T>(t),
-			std::make_index_sequence<std::tuple_size<T>::value>());
+		return reverse_tuple_value_impl(std::forward<T>(t),
+			std::make_index_sequence<std::tuple_size<std::remove_reference_t<T>>::value>());
 	}
-}
+} // namespace mlib

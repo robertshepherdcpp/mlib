@@ -1,0 +1,28 @@
+# HelpMake build for mlib.
+# Build:      hm -b 
+# Test suite: hm --test
+
+Compiler: g++
+Version: std=c++20
+Output: build/mlib.exe
+
+InputFiles {
+    Main.cpp
+}
+
+Includes {
+    .
+}
+
+Flags {
+    -Wall
+    -Wextra
+}
+
+Config: test {
+    Test: true
+    Output: build/mlib-test.exe
+    InputFiles {
+        Main.cpp
+    }
+}
