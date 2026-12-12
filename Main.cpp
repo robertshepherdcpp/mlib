@@ -104,4 +104,36 @@ int main()
 	std::cout << parser.template alternate_blur<'-', '+'>().data;
 
 	mlib::enumerate_pack < [](auto index, auto value) {std::cout << index << ": " << value; }, 4, 'c', true, false, 54, 'y', 3.14 > ();
+
+	// mlib::tuple
+	constexpr auto mtup = mlib::make_tuple(42, 'c', 3.142);
+	std::cout << "\nmlib::tuple[0]: " << mtup[mlib::index<0>{}] << "\n";
+	std::cout << "mlib::tuple[1]: " << mtup[mlib::index<1>{}] << "\n";
+	std::cout << "mlib::tuple[2]: " << mtup[mlib::index<2>{}] << "\n";
+
+	constexpr auto mtup_copy = mlib::make_tuple(42, 'c', 3.142);
+	std::cout << "mtup == mtup_copy: " << (mtup == mtup_copy) << "\n";
+
+	using SecondElem = mlib::tuple_element_t<1, mlib::tuple<int, char, double>>;
+	SecondElem ch = 'x';
+	std::cout << "tuple_element_t<1>: " << ch << "\n";
+
+	// mlib::find
+	constexpr auto search_tup = mlib::make_tuple(10, 20, 30);
+	std::cout << "find 20: " << mlib::find<20>(search_tup) << "\n";
+	std::cout << "find 99: " << mlib::find<99>(search_tup) << "\n";
+
+	// mlib::tuple_reverse
+	auto rev_tup = mlib::reverse_tuple_value(std::make_tuple(42, 'c', 3.142));
+	mlib::for_each<[](auto val) { std::cout << "reversed val: " << val << "\n"; }>(rev_tup);
+
+	// mlib::constexpr_for
+	mlib::constexpr_for<0, [](int i) { return i < 3; }, [](int i) { return i + 1; }>(
+		[]() { std::cout << "constexpr_for\n"; }
+	);
+
+	mlib::constexpr_for<10, [](int i) { return i < 13; }, [](int i) { return i + 1; }>(
+		[](std::size_t idx) { std::cout << "constexpr_for index: " << idx << "\n"; },
+		mlib::with_indexes{}
+	);
 }
